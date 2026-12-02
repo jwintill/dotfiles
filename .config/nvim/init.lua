@@ -82,6 +82,15 @@ vim.keymap.set("n", "<leader>E", ":NvimTreeFindFile<CR>")  -- open the tree and 
 -- colorscheme for nvim
 vim.cmd.colorscheme("gruvbox")
 
+-- auto root: cd to the project root (the folder containing .git etc.)
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= "" then return end
+    local root = vim.fs.root(ev.buf, { ".git", "Makefile", "package.json", "pyproject.toml" })
+    if root then vim.fn.chdir(root) end
+  end,
+})
+
 -- Set up nvim-cmp.
 local cmp = require'cmp'
 
@@ -128,27 +137,33 @@ require("cmp_git").setup() ]]--
 
 -- Use buffer source for `/` and `?` (if you enabled `native_menu`, this won't work anymore).
 cmp.setup.cmdline({ '/', '?' }, {
-mapping = cmp.mapping.preset.cmdline(),
-sources = {
-  { name = 'buffer' }
-  }
+  mapping = cmp.mapping.preset.cmdline(),
+  sources = {
+    { name = 'buffer' }
+    }
 })
 
 -- Use cmdline & path source for ':' (if you enabled `native_menu`, this won't work anymore).
 cmp.setup.cmdline(':', {
-mapping = cmp.mapping.preset.cmdline(),
-sources = cmp.config.sources({
-  { name = 'path' }
-  }, {
-  { name = 'cmdline' }
-  }),
-  matching = { disallow_symbol_nonprefix_matching = false }
+  mapping = cmp.mapping.preset.cmdline(),
+  sources = cmp.config.sources({
+    { name = 'path' }
+    }, {
+    { name = 'cmdline' }
+    }),
+    matching = { disallow_symbol_nonprefix_matching = false }
 })
 
 -- Set up lspconfig.
-local capabilities = require("cmp_nvim_lsp").default_capabilities()
-
-vim.lsp.config("clangd", {
-  capabilities = capabilities,
+-- shared by every server
+vim.lsp.config("*", {
+  capabilities = require("cmp_nvim_lsp").default_capabilities(),
 })
-vim.lsp.enable("clangd")
+
+-- only qmlls needs its own settings
+vim.lsp.config("qmlls", {
+  cmd = { "qmlls6", "-E" },
+  filetypes = { "qml" },
+})
+
+vim.lsp.enable({ "clangd", "pyright", "fprime-fpp-lsp", "lua_ls", "bashls", "qmlls" })
