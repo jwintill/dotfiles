@@ -1,6 +1,6 @@
 # Variables (Sway does not expand $USER in set commands)
 set $wallpaper ~/Pictures/Wallpapers/kitten2.jpg
-set $mod Mod1
+set $mod Mod4
 set $term foot
 set $browser firefox
 
@@ -9,6 +9,7 @@ font pango:monospace 8
 # Native Sway input & output configuration
 input type:keyboard {
     xkb_options caps:swapescape
+    xkb_options altwin:menu_win
 }
 
 output * bg $wallpaper fill
