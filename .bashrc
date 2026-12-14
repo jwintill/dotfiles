@@ -1,13 +1,11 @@
-#
 # ~/.bashrc
-#
 
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
-PROMPT_COMMAND='if [ $? -eq 0 ]; then c=92; else c=91; fi; PS1="\W \[\e[${c}m\]>\[\e[0m\] "'
+PROMPT_COMMAND='if [ $? -eq 0 ]; then c=92; else c=91; fi; PS1="${VIRTUAL_ENV:+(${VIRTUAL_ENV##*/}) }\W \[\e[${c}m\]>\[\e[0m\] "'
 
 alias gwenview='flatpak run org.kde.gwenview 2>/dev/null'
 
